@@ -1,0 +1,1 @@
+Hình minh hoạ: lấy từ slide bài giảng Tiếng Trung Dolin và bộ Microsoft Fluent Emoji (giấy phép MIT, https://github.com/microsoft/fluentui-emoji).

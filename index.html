@@ -130,6 +130,12 @@ h2{font-size:24px;margin:0 0 4px;text-wrap:balance} h3{font-size:18px;margin:0 0
 .les b{font-size:13px;color:var(--rose);letter-spacing:.04em}
 .les .han{font-size:20px;font-weight:700}
 .les small{color:var(--mute)}
+.lesimg{display:block;width:100%;height:110px;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:8px}
+.lhd{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.lhd img{width:132px;height:96px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line);flex:none}
+.wpic{width:132px;height:132px;object-fit:contain;background:#fff;border-radius:16px;border:1px solid var(--line);padding:6px}
+.wpic.sm{width:84px;height:84px;padding:4px}
+@media (max-width:520px){.lhd img{width:96px;height:72px}.lesimg{height:96px}.wpic{width:112px;height:112px}}
 .meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--brand)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -188,6 +194,7 @@ th:first-child,td:first-child{text-align:left}
 <main class="wrap" id="app"></main>
 
 <script src="data.js"></script>
+<script src="img.js"></script>
 <script src="exam.js"></script><script src="kn.js"></script>
 <script>
 (function(){
@@ -226,11 +233,11 @@ function home(){
   <div class="grid" id="g"></div></div>`);
   const inp=v.querySelector('#stu');inp.value=S.name||'';inp.oninput=()=>{S.name=inp.value.trim();save()};
   const g=v.querySelector('#g');
-  L.forEach(l=>{const p=lessonPct(l.n);g.append($(`<a class="les" href="#bai-${l.n}"><b>BÀI ${l.n}</b><span class="han">${esc(l.zh)}</span><small>${esc(l.vi)}</small><div class="meter" title="${p}%"><i style="width:${p}%"></i></div><small>${p}% hoàn thành</small></a>`))});
+  L.forEach(l=>{const p=lessonPct(l.n);g.append($(`<a class="les" href="#bai-${l.n}">${PIC.b[l.n]?`<img class="lesimg" src="${PIC.b[l.n]}" alt="" loading="lazy">`:''}<b>BÀI ${l.n}</b><span class="han">${esc(l.zh)}</span><small>${esc(l.vi)}</small><div class="meter" title="${p}%"><i style="width:${p}%"></i></div><small>${p}% hoàn thành</small></a>`))});
   return v}
 function lesson(n,act){
   const l=L[n-1];if(!l)return home();
-  const v=$(`<div><p class="sub" style="margin:0"><a href="#bai-hoc" style="color:var(--brand)">← Tất cả bài</a></p><h2><span class="han">${esc(l.zh)}</span></h2><p class="sub">Bài ${n} · ${esc(l.vi)}</p><div class="tabs" id="t"></div><div id="p"></div></div>`);
+  const v=$(`<div><p class="sub" style="margin:0"><a href="#bai-hoc" style="color:var(--brand)">← Tất cả bài</a></p><div class="lhd"><div><h2><span class="han">${esc(l.zh)}</span></h2><p class="sub">Bài ${n} · ${esc(l.vi)}</p></div>${PIC.b[n]?`<img src="${PIC.b[n]}" alt="">`:''}</div><div class="tabs" id="t"></div><div id="p"></div></div>`);
   const t=v.querySelector('#t'),p=v.querySelector('#p');
   const show=k=>{run++;stopClip();[...t.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));p.replaceChildren(VIEW[k](l));try{sessionStorage.setItem('act',k)}catch(e){}};
   ACTS.forEach(([k,name])=>{const b=$(`<button data-k="${k}">${name}</button>`);b.onclick=()=>show(k);t.append(b)});
@@ -238,13 +245,16 @@ function lesson(n,act){
   show(ACTS.some(a=>a[0]===k0)?k0:'cards');return v}
 const VIEW={};
 const done=(l,k,pct,msg)=>{rec(l.n,k,pct);return $(`<div class="card center"><div class="score">${pct}%</div><p>${msg||''}</p><p class="note">Đã ghi vào bảng điểm.</p></div>`)};
+/* hình minh hoạ */
+const PIC=window.IMG||{w:{},b:{}};
+const wpic=(l,j,c)=>{const f=PIC.w[l.n+'-'+j];return f?`<img class="wpic ${c}" src="${f}" alt="">`:''};
 /* flashcards */
 VIEW.cards=l=>{let order=l.words.map((_,i)=>i),i=0,flip=false;const known=new Set();
   const v=$(`<div><div class="card flash" id="f" role="button" tabindex="0"></div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="pv">← Trước</button><button class="btn ghost" id="sp">Nghe 晓晓</button><button class="btn" id="kn">Đã thuộc</button><button class="btn ghost" id="nx">Sau →</button></div>
   <p class="center note" id="st"></p><div class="center"><button class="btn ghost sm" id="sh">Xáo trộn thẻ</button></div></div>`);
   const f=v.querySelector('#f'),st=v.querySelector('#st');
-  const draw=()=>{const w=l.words[order[i]];f.innerHTML=flip?`<span class="pill">${esc(w.t||'')}</span><div class="py">${esc(w.p)}</div><div class="mean">${esc(w.m)}</div><div class="han" style="font-size:26px">${esc(w.h)}</div>`:`<div class="big">${esc(w.h)}</div><div class="note">Chạm để lật thẻ</div>`;
+  const draw=()=>{const w=l.words[order[i]];f.innerHTML=flip?`<span class="pill">${esc(w.t||'')}</span><div class="py">${esc(w.p)}</div><div class="mean">${esc(w.m)}</div><div class="han" style="font-size:26px">${esc(w.h)}</div>${wpic(l,order[i],'sm')}`:`${wpic(l,order[i],'')}<div class="big">${esc(w.h)}</div><div class="note">Chạm để lật thẻ</div>`;
     st.textContent=`Thẻ ${i+1}/${order.length} · đã thuộc ${known.size}/${order.length}`};
   const go=d=>{i=(i+d+order.length)%order.length;flip=false;draw();clip(l.n,'w'+order[i])};
   f.onclick=()=>{flip=!flip;draw()};f.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();f.onclick()}};
